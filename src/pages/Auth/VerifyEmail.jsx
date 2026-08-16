@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import toast from "react-hot-toast";
 import { verifyEmail, resendVerification } from "../../store/slices/authSlice";
 import { FaMapMarkerAlt, FaCheckCircle, FaTimesCircle, FaEnvelope, FaArrowLeft } from "react-icons/fa";
 
@@ -40,8 +41,9 @@ export default function VerifyEmail() {
     setResending(false);
     if (res.meta.requestStatus === "fulfilled") {
       setResendSent(true);
+      toast.success("Verification link sent! Check your inbox.");
     } else {
-      setResendErr(res.payload?.message || "Failed to resend");
+      toast.error(res.payload?.message || "Failed to resend");
     }
   };
 

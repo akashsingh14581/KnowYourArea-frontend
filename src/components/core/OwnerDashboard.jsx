@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import toast from "react-hot-toast";
 import ToggleStatus from "../core/ToggleStatus";
 import { getMyShops } from "../../services/shopServices";
 import "../../styles/OwnerDashboard.css";
@@ -15,7 +16,7 @@ function OwnerDashboard() {
         const data = await getMyShops();
         setShops(data.shops);
       } catch (err) {
-        console.error(err);
+        toast.error(err.response?.data?.message || err.message || "Shops load nahi ho paayi");
       } finally {
         setLoading(false);
       }

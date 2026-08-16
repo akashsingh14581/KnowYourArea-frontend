@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
 import { resetPassword, clearError, clearSuccess } from "../../store/slices/authSlice";
 import { FaMapMarkerAlt, FaLock, FaEye, FaEyeSlash, FaArrowRight, FaCheckCircle } from "react-icons/fa";
 
@@ -20,6 +21,14 @@ export default function ResetPassword() {
     dispatch(clearError());
     dispatch(clearSuccess());
   }, [dispatch]);
+
+  /* ✅ Redux error ko toast se dikhao (inline banner ki jagah) */
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
 
   /* password strength: 0-4 */
   const strength = (() => {
@@ -107,8 +116,6 @@ export default function ResetPassword() {
               style={{ display: "flex", flexDirection: "column", gap: 16 }}
               noValidate
             >
-              {error && <div className="auth-redux-error">⚠ {error}</div>}
-
               {/* New password */}
               <div>
                 <label className="auth-label">New password</label>

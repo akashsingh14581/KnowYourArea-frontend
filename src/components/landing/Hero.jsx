@@ -1,18 +1,7 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { CATEGORIES } from "../../data/landingData";
+import { Link } from "react-router-dom";
 import MapIllustration from "./MapIllustration";
 
 function Hero() {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [query, setQuery] = useState("");
-  const navigate = useNavigate();
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (query.trim()) navigate(`/?q=${encodeURIComponent(query.trim())}`);
-  };
-
   return (
     <section className="ld-hero">
       <div className="orb orb1" />
@@ -36,33 +25,6 @@ function Hero() {
           Discover nearby shops and real-time availability instantly. No more
           wasted trips.
         </p>
-
-        {/* Search bar */}
-        <form className="search-bar" onSubmit={handleSearch}>
-          <span className="search-icon">🔍</span>
-          <input
-            type="text"
-            placeholder="Search shops, medicines, grocery…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <button type="submit" className="search-btn">
-            Search
-          </button>
-        </form>
-
-        {/* Category filter chips */}
-        <div className="categories">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.label}
-              className={`cat-chip ${activeCategory === cat.label ? "active" : ""}`}
-              onClick={() => setActiveCategory(cat.label)}
-            >
-              {cat.emoji} {cat.label}
-            </button>
-          ))}
-        </div>
 
         {/* CTA buttons */}
         <div className="hero-btns">

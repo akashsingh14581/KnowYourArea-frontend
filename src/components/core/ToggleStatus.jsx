@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { toggleShopStatus } from "../../services/shopServices";
 import "../../styles/ToggleStatus.css";
 
@@ -13,9 +14,10 @@ function ToggleStatus({ shop, onStatusChange }) {
       if (data.success) {
         setIsOpen(data.isOpen);
         onStatusChange?.(data.isOpen);
+        toast.success(`Shop is now ${data.isOpen ? "Open" : "Closed"}`);
       }
     } catch (err) {
-      console.error(err);
+      toast.error(err.response?.data?.message || err.message || "Status update nahi ho paaya");
     } finally {
       setLoading(false);
     }

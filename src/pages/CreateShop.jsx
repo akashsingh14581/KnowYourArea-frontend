@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { createShop } from "../services/shopServices";
 import { fetchCategories } from "../services/categoryServices";
 import { uploadFile } from "../services/uploadServices";
@@ -43,7 +44,6 @@ function CreateShop() {
   const [submitting, setSubmitting]           = useState(false);
   const [uploadProgress, setUploadProgress]   = useState(0);
   const [submitted, setSubmitted]             = useState(false);
-  const [submitError, setSubmitError]         = useState("");
 
   const fileInputRef = useRef(null);
 
@@ -73,11 +73,10 @@ function CreateShop() {
   /* ── Get Location ── */
   const getMyLocation = () => {
     if (!navigator.geolocation) {
-      setSubmitError("Aapka browser geolocation support nahi karta");
+      toast.error("Aapka browser geolocation support nahi karta");
       return;
     }
     setLoadingLocation(true);
-    setSubmitError("");
 
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -87,10 +86,10 @@ function CreateShop() {
           longitude: coords.longitude,
         }));
         setLoadingLocation(false);
+        toast.success("Location add ho gayi 📍");
       },
       () => {
-        // ✅ alert() nahi — state se error dikhao
-        setSubmitError(
+        toast.error(
           "Location permission denied. Browser settings mein location allow karo."
         );
         setLoadingLocation(false);
@@ -102,7 +101,6 @@ function CreateShop() {
   /* ── Form Change ── */
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setSubmitError("");
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -120,19 +118,17 @@ function CreateShop() {
     // ✅ Type + size validation
     const invalidType = files.find((f) => !ALLOWED_TYPES.includes(f.type));
     if (invalidType) {
-      setSubmitError("Sirf JPG, PNG, ya WebP images allowed hain");
+      toast.error("Sirf JPG, PNG, ya WebP images allowed hain");
       e.target.value = "";
       return;
     }
 
     const tooBig = files.find((f) => f.size > MAX_SIZE_MB * 1024 * 1024);
     if (tooBig) {
-      setSubmitError(`Har image max ${MAX_SIZE_MB}MB honi chahiye`);
+      toast.error(`Har image max ${MAX_SIZE_MB}MB honi chahiye`);
       e.target.value = "";
       return;
     }
-
-    setSubmitError("");
 
     const newImages = files.slice(0, slots).map((file) => ({
       id: crypto.randomUUID(),
@@ -156,11 +152,10 @@ function CreateShop() {
   /* ── Submit ── */
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitError("");
 
     // ✅ Validate before submitting
     const err = validate(form, images);
-    if (err) { setSubmitError(err); return; }
+    if (err) { toast.error(err); return; }
 
     setSubmitting(true);
     setUploadProgress(0);
@@ -193,6 +188,7 @@ function CreateShop() {
 
       setUploadProgress(100);
       setSubmitted(true);
+      toast.success("Shop create ho gayi! 🎉");
 
       // Cleanup previews
       images.forEach((img) => URL.revokeObjectURL(img.preview));
@@ -206,7 +202,7 @@ function CreateShop() {
       setTimeout(() => navigate("/map"), 2000);
     } catch (err) {
       console.error(err);
-      setSubmitError(err.response?.data?.message || err.message || "Kuch galat hua, dobara try karo.");
+      toast.error(err.response?.data?.message || err.message || "Kuch galat hua, dobara try karo.");
     } finally {
       setSubmitting(false);
     }
@@ -435,11 +431,6 @@ function CreateShop() {
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
-          )}
-
-          {/* Error */}
-          {submitError && (
-            <p className="cs-error">⚠ {submitError}</p>
           )}
 
           {/* Submit Button */}

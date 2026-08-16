@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import { 
   fetchCategories, 
   createCategory, 
@@ -31,7 +32,6 @@ function AddCategory() {
 
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [formError, setFormError] = useState("");
 
   const [deletingId, setDeletingId] = useState(null);
   const [togglingId, setTogglingId] = useState(null);
@@ -73,15 +73,14 @@ function AddCategory() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormError("");
 
-    if (!form.name.trim()) { 
-      setFormError("Category name is required."); 
-      return; 
+    if (!form.name.trim()) {
+      toast.error("Category name is required.");
+      return;
     }
-    if (!form.slug.trim()) { 
-      setFormError("Slug is required."); 
-      return; 
+    if (!form.slug.trim()) {
+      toast.error("Slug is required.");
+      return;
     }
 
     setSubmitting(true);
@@ -94,12 +93,13 @@ function AddCategory() {
       });
 
       setSubmitted(true);
+      toast.success("Category added successfully!");
       setForm({ name: "", slug: "", icon: "📦", description: "" });
       setSlugManual(false);
       await loadCategories(); // Refresh the list
       setTimeout(() => setSubmitted(false), 2500);
     } catch (err) {
-      setFormError(err.message || "Failed to create category");
+      toast.error(err.message || "Failed to create category");
     } finally {
       setSubmitting(false);
     }
@@ -111,8 +111,9 @@ function AddCategory() {
     try {
       await deleteCategory(id);
       setCategories((prev) => prev.filter((c) => c._id !== id));
+      toast.success("Category deleted.");
     } catch (error) {
-      alert(error.message || "Could not delete category.");
+      toast.error(error.message || "Could not delete category.");
     } finally {
       setDeletingId(null);
     }
@@ -125,8 +126,9 @@ function AddCategory() {
       setCategories((prev) =>
         prev.map((c) => (c._id === cat._id ? { ...c, isActive: !c.isActive } : c))
       );
+      toast.success(`Category ${!cat.isActive ? "activated" : "deactivated"}.`);
     } catch (error) {
-      alert(error.message || "Could not update category.");
+      toast.error(error.message || "Could not update category.");
     } finally {
       setTogglingId(null);
     }
@@ -240,8 +242,6 @@ function AddCategory() {
                 />
               </div>
             </div>
-
-            {formError && <p className="ac-error">{formError}</p>}
 
             <button
               type="submit"

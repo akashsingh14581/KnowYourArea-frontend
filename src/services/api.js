@@ -1,22 +1,9 @@
 import axios from "axios";
 
-console.log("🟢 API FILE LOADED");
-
 const api = axios.create({
-  baseURL: "https://knowyourarea-backend-1.onrender.com/api",
+  baseURL: import.meta.env.VITE_API_URL || "https://knowyourarea-backend-1.onrender.com/api",
   withCredentials: true, // cookies automatically send hongi
 });
-
-console.log("API BaseURL:", api.defaults.baseURL);
-
-// Request interceptor
-api.interceptors.request.use(
-  (config) => {
-    console.log("📡 REQUEST URL:", config.baseURL + config.url);
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
 
 // Response interceptor
 api.interceptors.response.use(

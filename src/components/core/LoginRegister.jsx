@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
 import { login, register, clearError } from "../../store/slices/authSlice";
 import {
   FaMapMarkerAlt, FaEye, FaEyeSlash,
@@ -85,6 +86,14 @@ useEffect(() => {
     dispatch(clearError());
   }, [mode, dispatch]);
 
+  /* ✅ Redux error ko toast se dikhao (inline banner ki jagah) */
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
+
   const switchMode = (next) => {
     if (next === mode) return;
     setSlide(next === "register" ? "auth-form-slide-left" : "auth-form-slide-right");
@@ -112,6 +121,7 @@ const submitLogin = async (e) => {
   const res = await dispatch(login(loginForm));
   if (res.meta.requestStatus === "fulfilled") {
     setSuccess(true);
+    toast.success("Logged in successfully!");
     setTimeout(() => navigate("/map"), 100); // 1000 se 100 karo
   }
 };
@@ -123,7 +133,8 @@ const submitRegister = async (e) => {
   const res = await dispatch(register(regForm));
   if (res.meta.requestStatus === "fulfilled") {
     setSuccess(true);
-    setTimeout(() => navigate("/map"), 100); // 1000 se 100 karo
+    toast.success(res.payload?.message || "Account created! Check your email to verify.");
+    setTimeout(() => navigate("/login"), 1200);
   }
 };
 
@@ -186,13 +197,6 @@ const submitRegister = async (e) => {
           </div>
 
           <div className="auth-divider" />
-
-          {/* Redux error banner */}
-          {error && (
-            <div className="auth-redux-error">
-              ⚠ {error}
-            </div>
-          )}
 
           {/* ── LOGIN FORM ── */}
           {isLogin && (

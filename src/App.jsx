@@ -19,6 +19,11 @@ import ForgotPassword from "./pages/Auth/ForgotPassword";
 import ResetPassword  from "./pages/Auth/ResetPassword";
 import VerifyEmail    from "./pages/Auth/VerifyEmail";
 
+// ── Static info pages ───────────────────────────────────
+import About         from "./pages/About";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Contact       from "./pages/Contact";
+
 // Pages jahan Navbar/Footer NAHI chahiye
 const NO_LAYOUT_ROUTES = [
   "/login",
@@ -59,6 +64,11 @@ function App() {
         <Route path="/forgot-password"       element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/verify-email/:token"   element={<VerifyEmail />} />
+
+        {/* ── Static info pages ───────────────────────── */}
+        <Route path="/about"   element={<About />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/contact" element={<Contact />} />
 
         {/* ── Protected (unchanged) ───────────────────── */}
         <Route path="/map" element={

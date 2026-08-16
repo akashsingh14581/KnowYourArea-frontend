@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
 import { forgotPassword, clearError, clearSuccess } from "../../store/slices/authSlice";
 import { FaMapMarkerAlt, FaEnvelope, FaArrowLeft, FaArrowRight, FaPaperPlane } from "react-icons/fa";
 
@@ -16,6 +17,14 @@ export default function ForgotPassword() {
     dispatch(clearError());
     dispatch(clearSuccess());
   }, [dispatch]);
+
+  /* ✅ Redux error ko toast se dikhao (inline banner ki jagah) */
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
 
   const validate = () => {
     if (!email) return "Email is required";
@@ -72,8 +81,6 @@ export default function ForgotPassword() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }} noValidate>
-
-              {error && <div className="auth-redux-error">⚠ {error}</div>}
 
               <div>
                 <label className="auth-label">Email address</label>

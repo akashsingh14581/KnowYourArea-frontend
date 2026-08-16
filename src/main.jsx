@@ -1,7 +1,7 @@
-
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
+import { Toaster } from "react-hot-toast";
 import { ThemeProvider } from "./context/ThemeContext";
 import "./index.css"        // base variables + animations
 import "./styles/Navbar.css"   // navbar + drawer
@@ -22,6 +22,19 @@ createRoot(document.getElementById("root")).render(
    <ThemeProvider>
     <BrowserRouter>
       <App />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "#1e1b2e",
+            color: "#fff",
+            border: "1px solid rgba(255,255,255,0.1)",
+          },
+          success: { iconTheme: { primary: "#22c55e", secondary: "#fff" } },
+          error:   { iconTheme: { primary: "#ef4444", secondary: "#fff" } },
+        }}
+      />
     </BrowserRouter>
     </ThemeProvider>
     </Provider>
