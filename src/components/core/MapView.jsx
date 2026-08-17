@@ -3,11 +3,15 @@ import {
   Polyline, MapContainer, TileLayer, Marker, Popup, Circle, useMap,
 } from "react-leaflet";
 import { lazy, Suspense } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const Sidebar = lazy(() => import("./Sidebar"));
 const ChangeMapCenter = lazy(() => import("./ChangeMapCenter"));
 
 import { getShops } from "../../services/shopServices";
+import { toggleFollow, getFollowedShops } from "../../services/followServices";
 import getDistance from "../../utils/getDistance";
 import { getRoute } from "../../utils/getRoute";
 import { useTheme } from "../../context/ThemeContext";
@@ -68,12 +72,26 @@ const closedIcon = makeIcon("#ef4444");
 
 function MapDragHandler({ onMoveEnd }) {
   const map = useMap();
+  const lastCenterRef = useRef(null);
+
   useEffect(() => {
     let timer;
     const handler = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         const { lat, lng } = map.getCenter();
+
+        // ✅ Resize (ya bahut chhota internal adjustment) center ko sirf
+        // kuch meters idhar-udhar kar deta hai — usse asli "user ne pan
+        // kiya" wale moveend se alag karo, warna boundary pe wali shops
+        // refetch ke baad radius se bahar chali jaati hain.
+        if (lastCenterRef.current) {
+          const [prevLat, prevLng] = lastCenterRef.current;
+          const shiftMeters = getDistance(prevLat, prevLng, lat, lng, "m");
+          if (shiftMeters < 50) return; // negligible shift — ignore karo
+        }
+
+        lastCenterRef.current = [lat, lng];
         onMoveEnd([lat, lng]);
       }, 800);
     };
@@ -104,6 +122,8 @@ function PopupOpener({ selectedShop, markersRef }) {
 
 function MapView() {
   const { isDark } = useTheme();
+  const { user } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
 
   const [shops, setShops]               = useState([]);
   const [userLocation, setUserLocation] = useState(null);
@@ -113,12 +133,83 @@ function MapView() {
   const [radius, setRadius]             = useState(1000);
   const [mapCenter, setMapCenter]       = useState(null);
   const [route, setRoute]               = useState([]);
+  const [followedIds, setFollowedIds]   = useState(new Set());
 
   const [locationReady, setLocationReady] = useState(false);
   const [shopsLoading, setShopsLoading]   = useState(false);
 
   const mapRef = useRef(null);
   const markersRef = useRef(new Map());
+
+  /* ── Followed shops — sirf logged-in user ke liye fetch karo ── */
+  useEffect(() => {
+    if (!user) {
+      setFollowedIds(new Set());
+      return;
+    }
+    (async () => {
+      try {
+        const data = await getFollowedShops();
+        setFollowedIds(new Set((data.followedShops || []).map((s) => s._id || s)));
+      } catch {
+        // silent — followed list na milne se app block nahi honi chahiye
+      }
+    })();
+  }, [user]);
+
+  /* ✅ Follow/unfollow — login required, warna login page pe bhejo */
+  const handleToggleFollow = useCallback(
+    async (shop) => {
+      if (!user) {
+        toast.error("Shop follow karne ke liye login karo");
+        navigate("/login");
+        return;
+      }
+
+      const shopId = shop._id || shop.id;
+      const wasFollowed = followedIds.has(shopId);
+
+      // Optimistic UI update
+      setFollowedIds((prev) => {
+        const next = new Set(prev);
+        wasFollowed ? next.delete(shopId) : next.add(shopId);
+        return next;
+      });
+      setShops((prev) =>
+        prev.map((s) =>
+          (s._id || s.id) === shopId
+            ? { ...s, followersCount: (s.followersCount || 0) + (wasFollowed ? -1 : 1) }
+            : s
+        )
+      );
+
+      try {
+        await toggleFollow(shopId);
+        toast.success(wasFollowed ? "Unfollowed" : "Followed! Ab updates milengi 🔔");
+      } catch (err) {
+        // Rollback on failure
+        setFollowedIds((prev) => {
+          const next = new Set(prev);
+          wasFollowed ? next.add(shopId) : next.delete(shopId);
+          return next;
+        });
+        setShops((prev) =>
+          prev.map((s) =>
+            (s._id || s.id) === shopId
+              ? { ...s, followersCount: (s.followersCount || 0) + (wasFollowed ? 1 : -1) }
+              : s
+          )
+        );
+        if (err?.message === "No token provided" || err?.message === "Invalid token") {
+          toast.error("Session expire ho gaya, dobara login karo");
+          navigate("/login");
+        } else {
+          toast.error(err.message || "Kuch galat hua, dobara try karo");
+        }
+      }
+    },
+    [user, followedIds, navigate]
+  );
 
   /* ── User location ── */
   useEffect(() => {
@@ -324,6 +415,8 @@ function MapView() {
             radius={radius}
             setRadius={setRadius}
             shopsLoading={shopsLoading}
+            followedIds={followedIds}
+            onToggleFollow={handleToggleFollow}
           />
         </Suspense>
 

@@ -11,6 +11,7 @@ import "./styles/Createshop.css" // create shop form
 import "./styles/LoginRegister.css"
 import "./styles/AddCategory.css"
 import "./styles/Auth.css"
+import "./styles/InfoPages.css"
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine/dist/leaflet-routing-machine.css";

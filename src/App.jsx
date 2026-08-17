@@ -23,6 +23,7 @@ import VerifyEmail    from "./pages/Auth/VerifyEmail";
 import About         from "./pages/About";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Contact       from "./pages/Contact";
+import TermsConditions from "./pages/TermsConditions";
 
 // Pages jahan Navbar/Footer NAHI chahiye
 const NO_LAYOUT_ROUTES = [
@@ -69,6 +70,7 @@ function App() {
         <Route path="/about"   element={<About />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/terms"   element={<TermsConditions />} />
 
         {/* ── Protected (unchanged) ───────────────────── */}
         <Route path="/map" element={

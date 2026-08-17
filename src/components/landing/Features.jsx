@@ -2,7 +2,7 @@ import { FEATURES } from "../../data/landingData";
 
 function Features() {
   return (
-    <section className="ld-section">
+    <section className="ld-section" id="features">
       <h2>Features</h2>
 
       <div className="ld-features-grid">

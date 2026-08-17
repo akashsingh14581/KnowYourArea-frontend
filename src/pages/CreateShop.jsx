@@ -51,7 +51,7 @@ function CreateShop() {
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        const data = await fetchCategories();
+        const data = await fetchCategories(true); // ✅ sirf active categories
         setCategories(data.categories || []);
       } catch (err) {
         console.error("Categories load error:", err);

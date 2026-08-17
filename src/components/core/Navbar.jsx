@@ -59,9 +59,10 @@ function Navbar() {
 
         {/* Desktop links */}
         <ul className="nav-links">
-          <li><a href="#features"     onClick={closeMenu}>Features</a></li>
-          <li><a href="#how-it-works" onClick={closeMenu}>How it works</a></li>
-          <li><a href="#reviews"      onClick={closeMenu}>Reviews</a></li>
+          <li><Link to="/#features"     onClick={closeMenu}>Features</Link></li>
+          <li><Link to="/#how-it-works" onClick={closeMenu}>How it works</Link></li>
+          <li><Link to="/#reviews"      onClick={closeMenu}>Reviews</Link></li>
+          <li><Link to="/contact"       onClick={closeMenu}>Contact Us</Link></li>
         </ul>
 
         {/* Right side */}
@@ -200,9 +201,10 @@ function Navbar() {
         )}
 
         <div className="nav-drawer-links">
-          <a href="#features"     onClick={closeMenu}>Features</a>
-          <a href="#how-it-works" onClick={closeMenu}>How it works</a>
-          <a href="#reviews"      onClick={closeMenu}>Reviews</a>
+          <Link to="/#features"     onClick={closeMenu}>Features</Link>
+          <Link to="/#how-it-works" onClick={closeMenu}>How it works</Link>
+          <Link to="/#reviews"      onClick={closeMenu}>Reviews</Link>
+          <Link to="/contact"       onClick={closeMenu}>Contact Us</Link>
         </div>
 
         <div className="nav-drawer-actions">

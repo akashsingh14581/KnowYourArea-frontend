@@ -11,6 +11,7 @@ function Footer() {
       <div className="footer-links">
         <Link to="/about">About</Link>
         <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
         <Link to="/contact">Contact</Link>
       </div>
 
