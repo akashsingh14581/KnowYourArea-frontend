@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { login, register, clearError } from "../../store/slices/authSlice";
@@ -63,6 +63,12 @@ function validateRegister({ name, email, password, confirm }) {
 export default function LoginRegister() {
   const dispatch  = useDispatch();
   const navigate  = useNavigate();
+  const location  = useLocation();
+
+  // ✅ Agar user kisi specific page se follow/action karte waqt yahan
+  // bheja gaya tha (jaise /map se follow karte waqt), to login ke
+  // baad wahi wapas le jao — generic /map redirect nahi.
+  const redirectTo = location.state?.from || "/map";
 const { loading, error, user } = useSelector((state) => state.auth);
 
   const [mode, setMode]               = useState("login");
@@ -78,8 +84,8 @@ const { loading, error, user } = useSelector((state) => state.auth);
 
   /* Already logged in → redirect */
 useEffect(() => {
-  if (user) navigate("/map");
-}, [user, navigate]);
+  if (user) navigate(redirectTo);
+}, [user, navigate, redirectTo]);
 
   /* Clear redux error when switching mode */
   useEffect(() => {
@@ -122,7 +128,7 @@ const submitLogin = async (e) => {
   if (res.meta.requestStatus === "fulfilled") {
     setSuccess(true);
     toast.success("Logged in successfully!");
-    setTimeout(() => navigate("/map"), 100); // 1000 se 100 karo
+    setTimeout(() => navigate(redirectTo), 100);
   }
 };
 
@@ -130,11 +136,11 @@ const submitRegister = async (e) => {
   e.preventDefault();
   const errs = validateRegister(regForm);
   if (Object.keys(errs).length) { setRegErrs(errs); return; }
-  const res = await dispatch(register(regForm));
+  const res = await dispatch(register({ ...regForm, redirectTo }));
   if (res.meta.requestStatus === "fulfilled") {
     setSuccess(true);
     toast.success(res.payload?.message || "Account created! Check your email to verify.");
-    setTimeout(() => navigate("/login"), 1200);
+    setTimeout(() => navigate("/login", { state: { from: redirectTo } }), 1200);
   }
 };
 

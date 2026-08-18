@@ -1,3 +1,4 @@
+
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
@@ -5,9 +6,9 @@ import { Toaster } from "react-hot-toast";
 import { ThemeProvider } from "./context/ThemeContext";
 import "./index.css"        // base variables + animations
 import "./styles/Navbar.css"   // navbar + drawer
-import "./styles/landing.css"  // hero, features, etc
+import "./styles/Landing.css"  // hero, features, etc
 import "./styles/Sidebar.css"  // map sidebar
-import "./styles/Createshop.css" // create shop form
+import "./styles/CreateShop.css" // create shop form
 import "./styles/LoginRegister.css"
 import "./styles/AddCategory.css"
 import "./styles/Auth.css"

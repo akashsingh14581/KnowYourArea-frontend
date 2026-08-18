@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import ToggleStatus from "../core/ToggleStatus";
-import { getMyShops } from "../../services/shopServices";
-import "../../styles/OwnerDashboard.css";
+import ToggleStatus from "../components/dashboard/ToggleStatus";
+import { getMyShops } from "../services/shopServices";
+import "../styles/OwnerDashboard.css";
 
 function OwnerDashboard() {
   const [shops, setShops] = useState([]);
@@ -98,6 +98,16 @@ function OwnerDashboard() {
                       {shop.tags.join(", ")}
                     </span>
                   )}
+                </div>
+
+                {/* ✅ Contact analytics — customers ne kitni baar call/WhatsApp click kiya */}
+                <div className="shop-card__stats">
+                  <span className="shop-card__stat">
+                    📞 {shop.contactClicks?.call || 0} calls
+                  </span>
+                  <span className="shop-card__stat">
+                    💬 {shop.contactClicks?.whatsapp || 0} WhatsApp
+                  </span>
                 </div>
 
                 {/* Footer: toggle + date */}

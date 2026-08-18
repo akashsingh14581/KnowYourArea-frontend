@@ -299,6 +299,84 @@ body.light-mode .sb-card-selected {
   line-height: 1.3;
 }
 
+.sb-card-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Follow (heart) button */
+.sb-follow-btn {
+  box-sizing: content-box;   /* ✅ app border-box use karta hai — yahan override zaroori */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 9px;              /* ✅ visual size same, tap-area ~44px */
+  background-clip: content-box;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background-color: var(--glass2);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  transition: transform 0.15s, color 0.15s, border-color 0.15s, background 0.15s;
+}
+.sb-follow-btn:hover {
+  transform: scale(1.1);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.sb-follow-btn-active {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.sb-follow-btn:active { transform: scale(0.92); }
+.sb-follow-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Call / WhatsApp buttons */
+.sb-card-contact {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sb-contact-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 0;
+  min-height: 34px;         /* ✅ decent tap-target */
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: 'Sora', sans-serif;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+.sb-contact-btn:active { transform: scale(0.96); }
+.sb-contact-call {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: var(--accent2);
+}
+.sb-contact-call:hover { filter: brightness(1.15); }
+.sb-contact-whatsapp {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: var(--green2);
+}
+.sb-contact-whatsapp:hover { filter: brightness(1.15); }
+
 /* Status badges */
 .sb-status {
   padding: 3px 8px;

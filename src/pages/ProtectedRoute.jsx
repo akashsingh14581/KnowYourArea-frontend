@@ -1,8 +1,9 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 export default function ProtectedRoute({ children }) {
   const { user, initialized } = useSelector((state) => state.auth);
+  const location = useLocation();
 
   // Wait until auth check completes
   if (!initialized) {
@@ -13,9 +14,10 @@ export default function ProtectedRoute({ children }) {
     );
   }
 
-  // If not logged in, redirect to login
+  // If not logged in, redirect to login — aur yaad rakho ki wapas
+  // kahan bhejna hai (create-shop, dashboard, etc.), sirf /map hi nahi.
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   // Logged in

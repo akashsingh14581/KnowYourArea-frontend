@@ -27,6 +27,16 @@ export const toggleShopStatus = async (shopId) => {
   return res.data;
 };
 
+// ✅ Public — login zaroori nahi. Call/WhatsApp button click hone par
+// silently owner-analytics ke liye track karta hai.
+export const trackContactClick = async (shopId, type) => {
+  try {
+    await api.post(`/shops/${shopId}/track-contact`, { type });
+  } catch {
+    // silent fail — tracking fail hone se user ka call/WhatsApp block nahi hona chahiye
+  }
+};
+
 export const getMyShops = async () => {
   const res = await api.get("/shops/my-shops");
   return res.data;

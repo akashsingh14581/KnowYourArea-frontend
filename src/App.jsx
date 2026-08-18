@@ -4,15 +4,15 @@ import { useDispatch } from "react-redux";
 
 import { fetchCurrentUser } from "./store/slices/authSlice";
 
-import MapView        from "./components/core/MapView";
+import MapView        from "./pages/MapView";
 import CreateShop     from "./pages/CreateShop";
 import LandingPage    from "./pages/LandingPage";
-import LoginRegister  from "./components/core/LoginRegister";
-import Navbar         from "./components/core/Navbar";
-import Footer         from "./components/core/Footer";
+import LoginRegister  from "./pages/Auth/LoginRegister";
+import Navbar         from "./components/layout/Navbar";
+import Footer         from "./components/layout/Footer";
 import AddCategory    from "./pages/AddCategory";
 import ProtectedRoute from "./pages/ProtectedRoute";
-import OwnerDashboard from "./components/core/OwnerDashboard";
+import OwnerDashboard from "./pages/OwnerDashboard";
 
 // ── NEW ──────────────────────────────────────────────────
 import ForgotPassword from "./pages/Auth/ForgotPassword";
@@ -60,6 +60,7 @@ function App() {
         {/* ── Public ──────────────────────────────────── */}
         <Route path="/"      element={<LandingPage />} />
         <Route path="/login" element={<LoginRegister />} />
+        <Route path="/map"   element={<MapView />} /> {/* ✅ ab login zaroori nahi — sirf browse karne ke liye */}
 
         {/* ── NEW: Auth flow routes ────────────────────── */}
         <Route path="/forgot-password"       element={<ForgotPassword />} />
@@ -72,10 +73,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/terms"   element={<TermsConditions />} />
 
-        {/* ── Protected (unchanged) ───────────────────── */}
-        <Route path="/map" element={
-          <ProtectedRoute><MapView /></ProtectedRoute>
-        } />
+        {/* ── Protected — sirf ye actions login maangte hain ── */}
         <Route path="/create-shop" element={
           <ProtectedRoute><CreateShop /></ProtectedRoute>
         } />

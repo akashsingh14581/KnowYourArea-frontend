@@ -7,15 +7,15 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
-const Sidebar = lazy(() => import("./Sidebar"));
-const ChangeMapCenter = lazy(() => import("./ChangeMapCenter"));
+const Sidebar = lazy(() => import("../components/map/Sidebar"));
+const ChangeMapCenter = lazy(() => import("../components/map/ChangeMapCenter"));
 
-import { getShops } from "../../services/shopServices";
-import { toggleFollow, getFollowedShops } from "../../services/followServices";
-import getDistance from "../../utils/getDistance";
-import { getRoute } from "../../utils/getRoute";
-import { useTheme } from "../../context/ThemeContext";
-import "../../styles/Map.css";
+import { getShops } from "../services/shopServices";
+import { toggleFollow, getFollowedShops } from "../services/followServices";
+import getDistance from "../utils/getDistance";
+import { getRoute } from "../utils/getRoute";
+import { useTheme } from "../context/ThemeContext";
+import "../styles/Map.css";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -134,6 +134,7 @@ function MapView() {
   const [mapCenter, setMapCenter]       = useState(null);
   const [route, setRoute]               = useState([]);
   const [followedIds, setFollowedIds]   = useState(new Set());
+  const [pendingFollowIds, setPendingFollowIds] = useState(new Set()); // ✅ double-click lock
 
   const [locationReady, setLocationReady] = useState(false);
   const [shopsLoading, setShopsLoading]   = useState(false);
@@ -157,17 +158,25 @@ function MapView() {
     })();
   }, [user]);
 
-  /* ✅ Follow/unfollow — login required, warna login page pe bhejo */
+  /* ✅ Follow/unfollow — login required, warna login page pe bhejo
+     (yahin se wapas aane ka rasta bhi save karte hain) */
   const handleToggleFollow = useCallback(
     async (shop) => {
       if (!user) {
         toast.error("Shop follow karne ke liye login karo");
-        navigate("/login");
+        navigate("/login", { state: { from: "/map" } });
         return;
       }
 
       const shopId = shop._id || shop.id;
+
+      // ✅ Agar isi shop ke liye pehle se ek request chal rahi hai,
+      // to naya click ignore karo (race condition se bachne ke liye)
+      if (pendingFollowIds.has(shopId)) return;
+
       const wasFollowed = followedIds.has(shopId);
+
+      setPendingFollowIds((prev) => new Set(prev).add(shopId));
 
       // Optimistic UI update
       setFollowedIds((prev) => {
@@ -202,13 +211,19 @@ function MapView() {
         );
         if (err?.message === "No token provided" || err?.message === "Invalid token") {
           toast.error("Session expire ho gaya, dobara login karo");
-          navigate("/login");
+          navigate("/login", { state: { from: "/map" } });
         } else {
           toast.error(err.message || "Kuch galat hua, dobara try karo");
         }
+      } finally {
+        setPendingFollowIds((prev) => {
+          const next = new Set(prev);
+          next.delete(shopId);
+          return next;
+        });
       }
     },
-    [user, followedIds, navigate]
+    [user, followedIds, pendingFollowIds, navigate]
   );
 
   /* ── User location ── */
@@ -416,6 +431,7 @@ function MapView() {
             setRadius={setRadius}
             shopsLoading={shopsLoading}
             followedIds={followedIds}
+            pendingFollowIds={pendingFollowIds}
             onToggleFollow={handleToggleFollow}
           />
         </Suspense>

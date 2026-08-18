@@ -1,6 +1,6 @@
 // pages/VerifyEmail.jsx — uses auth-extras.css classes
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { verifyEmail, resendVerification } from "../../store/slices/authSlice";
@@ -9,6 +9,13 @@ import { FaMapMarkerAlt, FaCheckCircle, FaTimesCircle, FaEnvelope, FaArrowLeft }
 export default function VerifyEmail() {
   const { token } = useParams();
   const dispatch  = useDispatch();
+  const location  = useLocation(); // ✅ agar register→verify same-tab flow se aaye ho, /login tak state carry karo
+  const [searchParams] = useSearchParams();
+
+  // ✅ Email link me embed kiya hua ?redirect= param (cross-tab flow ke
+  // liye) ko priority do; warna same-tab state fallback use karo.
+  const redirectParam = searchParams.get("redirect");
+  const loginState = redirectParam ? { from: redirectParam } : location.state;
 
   const [status, setStatus]           = useState("loading"); // "loading" | "success" | "error"
   const [message, setMessage]         = useState("");
@@ -77,7 +84,7 @@ export default function VerifyEmail() {
               <div className="auth-verify-heading">Email Verified!</div>
               <div className="auth-verify-sub">{message}</div>
               <div style={{ marginTop: 24 }}>
-                <Link to="/login" className="auth-submit-btn" style={{ textDecoration: "none" }}>
+                <Link to="/login" state={loginState} className="auth-submit-btn" style={{ textDecoration: "none" }}>
                   Go to Login →
                 </Link>
               </div>
@@ -124,7 +131,7 @@ export default function VerifyEmail() {
               )}
 
               <div>
-                <Link to="/login" className="auth-back-link">
+                <Link to="/login" state={loginState} className="auth-back-link">
                   <FaArrowLeft style={{ fontSize: 11 }} /> Back to Login
                 </Link>
               </div>

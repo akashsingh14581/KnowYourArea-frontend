@@ -1,9 +1,13 @@
 // services/categoryServices.js
 import api from "./api";
 
-export const fetchCategories = async () => {
+// ✅ activeOnly = true → sirf active categories milengi (shop-creation dropdown ke liye)
+// activeOnly = false (default) → SAARI categories milengi (admin management page ke liye)
+export const fetchCategories = async (activeOnly = false) => {
   try {
-    const response = await api.get("/categories");
+    const response = await api.get("/categories", {
+      params: activeOnly ? { activeOnly: "true" } : {},
+    });
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;

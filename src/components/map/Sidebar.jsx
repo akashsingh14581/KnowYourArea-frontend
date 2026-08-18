@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { FaHeart, FaRegHeart, FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
 import getDistance from "../../utils/getDistance";
+import { trackContactClick } from "../../services/shopServices";
 import SearchFilter from "./SearchFilter";
 
 /* ── Lazy Card — sirf tab render hoga jab screen pe visible hoga ── */
-function LazyShopCard({ shop, isSelected, userLocation, onClick }) {
+function LazyShopCard({ shop, isSelected, userLocation, onClick, isFollowed, onToggleFollow, isPending }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -38,6 +40,20 @@ function LazyShopCard({ shop, isSelected, userLocation, onClick }) {
         )
       : null;
 
+  // ✅ Bina login ke bhi kaam karta hai — sirf silently analytics track karta hai
+  const handleCall = (e) => {
+    e.stopPropagation();
+    trackContactClick(shop._id || shop.id, "call");
+    window.location.href = `tel:${shop.mobileNumber}`;
+  };
+
+  const handleWhatsApp = (e) => {
+    e.stopPropagation();
+    trackContactClick(shop._id || shop.id, "whatsapp");
+    const cleaned = (shop.mobileNumber || "").replace(/\D/g, "");
+    window.open(`https://wa.me/91${cleaned}`, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div
       ref={ref}
@@ -57,12 +73,46 @@ function LazyShopCard({ shop, isSelected, userLocation, onClick }) {
         <>
           <div className="sb-card-top">
             <h2 className="sb-shop-name">{shop.name}</h2>
-            <span className={`sb-status ${shop.isOpen ? "sb-open" : "sb-closed"}`}>
-              {shop.isOpen ? "Open" : "Closed"}
-            </span>
+            <div className="sb-card-top-right">
+              <span className={`sb-status ${shop.isOpen ? "sb-open" : "sb-closed"}`}>
+                {shop.isOpen ? "Open" : "Closed"}
+              </span>
+              <button
+                type="button"
+                className={`sb-follow-btn${isFollowed ? " sb-follow-btn-active" : ""}`}
+                aria-label={isFollowed ? `Unfollow ${shop.name}` : `Follow ${shop.name}`}
+                disabled={isPending}
+                onClick={(e) => {
+                  e.stopPropagation(); // card select trigger na ho
+                  onToggleFollow?.(shop);
+                }}
+              >
+                {isFollowed ? <FaHeart /> : <FaRegHeart />}
+              </button>
+            </div>
           </div>
           {shop.category?.name && (
             <div className="sb-card-category">🏷️ {shop.category.name}</div>
+          )}
+          {shop.mobileNumber && (
+            <div className="sb-card-contact">
+              <button
+                type="button"
+                className="sb-contact-btn sb-contact-call"
+                onClick={handleCall}
+                aria-label={`Call ${shop.name}`}
+              >
+                <FaPhoneAlt /> Call
+              </button>
+              <button
+                type="button"
+                className="sb-contact-btn sb-contact-whatsapp"
+                onClick={handleWhatsApp}
+                aria-label={`WhatsApp ${shop.name}`}
+              >
+                <FaWhatsapp /> WhatsApp
+              </button>
+            </div>
           )}
           <div className="sb-card-bottom">
             <div className="sb-dist">
@@ -99,6 +149,9 @@ function Sidebar({
   radius,
   setRadius,
   shopsLoading = false,
+  followedIds = new Set(),
+  pendingFollowIds = new Set(),
+  onToggleFollow,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -226,6 +279,9 @@ function Sidebar({
                   isSelected={isSelected}
                   userLocation={userLocation}
                   onClick={handleShopClick}
+                  isFollowed={followedIds.has(shop._id || shop.id)}
+                  onToggleFollow={onToggleFollow}
+                  isPending={pendingFollowIds.has(shop._id || shop.id)}
                 />
               );
             })}
