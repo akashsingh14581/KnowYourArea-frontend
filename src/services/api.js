@@ -2,10 +2,15 @@ import axios from "axios";
 
 console.log("🟢 API FILE LOADED");
 
+// const api = axios.create({
+//   baseURL: "https://knowyourarea-backend-1.onrender.com/api",
+//   withCredentials: true, // cookies automatically send hongi
+// });
 const api = axios.create({
-  baseURL: "https://knowyourarea-backend-1.onrender.com/api",
-  withCredentials: true, // cookies automatically send hongi
+  baseURL: "http://localhost:5000/api",
+  withCredentials: true,
 });
+
 
 console.log("API BaseURL:", api.defaults.baseURL);
 
