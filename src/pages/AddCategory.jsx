@@ -82,6 +82,10 @@ function AddCategory() {
       toast.error("Slug is required.");
       return;
     }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(form.slug.trim())) {
+      toast.error("Slug sirf lowercase letters, numbers, aur hyphens (-) me ho sakta hai. Jaise: grocery-store");
+      return;
+    }
 
     setSubmitting(true);
     try {
