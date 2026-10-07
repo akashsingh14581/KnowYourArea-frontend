@@ -365,9 +365,7 @@ function MapView() {
   const currentCenter = selectedShop?.position || userLocation;
 
   // ✅ OPTIMIZED: Remove @2x from tiles for better performance
-  const tileUrl = isDark
-    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png"  // Removed @2x
-    : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   if (!locationReady) {
     return (
