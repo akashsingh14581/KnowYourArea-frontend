@@ -364,8 +364,11 @@ function MapView() {
 
   const currentCenter = selectedShop?.position || userLocation;
 
-  // ✅ OPTIMIZED: Remove @2x from tiles for better performance
-const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+ const CARTO_API_KEY = import.meta.env.VITE_CARTO_API_KEY;
+
+const tileUrl = isDark
+  ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
+  : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   if (!locationReady) {
     return (
