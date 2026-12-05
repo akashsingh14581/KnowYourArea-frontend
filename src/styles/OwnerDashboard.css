@@ -163,6 +163,21 @@
   text-overflow: ellipsis;
 }
 
+/* ✅ Shop type badge — top-left */
+.shop-card__type {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  background: rgba(99, 102, 241, 0.85);
+  backdrop-filter: blur(8px);
+  border-radius: 40px;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  white-space: nowrap;
+}
+
 /* Card Body */
 .shop-card__body {
   padding: 18px 16px 16px;
@@ -219,6 +234,42 @@
   border-radius: 50px;
 }
 
+/* ✅ Status note editor */
+.shop-card__status-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.shop-card__status-input {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+.shop-card__status-input:focus { outline: none; border-color: var(--accent2); }
+.shop-card__status-save {
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shop-card__status-save:hover { filter: brightness(1.1); }
+.shop-card__status-save:disabled { opacity: 0.6; cursor: not-allowed; }
+.shop-card__status-time {
+  color: var(--muted);
+  font-size: 10.5px;
+  margin-bottom: 12px;
+}
+
 /* Footer (Toggle + Date) */
 .shop-card__footer {
   display: flex;
@@ -228,6 +279,16 @@
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+
+/* ✅ Edit link */
+.shop-card__edit-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shop-card__edit-link:hover { text-decoration: underline; }
 
 .shop-card__date {
   font-size: 11px;

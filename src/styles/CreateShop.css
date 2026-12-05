@@ -343,6 +343,39 @@
   color: #fff;
 }
 
+/* Shop type selector */
+.cs-type-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cs-type-btn {
+  background: var(--glass);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.cs-type-btn:hover { transform: translateY(-1px); }
+.cs-type-active {
+  border-color: var(--accent2);
+  background: rgba(59, 130, 246, 0.1);
+}
+.cs-type-emoji { font-size: 22px; margin-bottom: 6px; }
+.cs-type-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: 'Sora', sans-serif;
+}
+.cs-type-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
 /* Toggle row */
 .cs-toggle-row {
   display: flex;

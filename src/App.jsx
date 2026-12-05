@@ -6,6 +6,7 @@ import { fetchCurrentUser } from "./store/slices/authSlice";
 
 import MapView        from "./pages/MapView";
 import CreateShop     from "./pages/CreateShop";
+import EditShop       from "./pages/EditShop";
 import LandingPage    from "./pages/LandingPage";
 import LoginRegister  from "./pages/Auth/LoginRegister";
 import Navbar         from "./components/layout/Navbar";
@@ -76,6 +77,9 @@ function App() {
         {/* ── Protected — sirf ye actions login maangte hain ── */}
         <Route path="/create-shop" element={
           <ProtectedRoute><CreateShop /></ProtectedRoute>
+        } />
+        <Route path="/edit-shop/:shopId" element={
+          <ProtectedRoute><EditShop /></ProtectedRoute>
         } />
         <Route path="/admin/add-category" element={
           <ProtectedRoute><AddCategory /></ProtectedRoute>

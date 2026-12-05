@@ -5,7 +5,7 @@ import { trackContactClick } from "../../services/shopServices";
 import SearchFilter from "./SearchFilter";
 
 /* ── Lazy Card — sirf tab render hoga jab screen pe visible hoga ── */
-function LazyShopCard({ shop, isSelected, userLocation, onClick, isFollowed, onToggleFollow, isPending }) {
+function LazyShopCard({ shop, isSelected, userLocation, onClick, isFollowed, onToggleFollow, isPending, onOpenReviews }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -94,6 +94,12 @@ function LazyShopCard({ shop, isSelected, userLocation, onClick, isFollowed, onT
           {shop.category?.name && (
             <div className="sb-card-category">🏷️ {shop.category.name}</div>
           )}
+          {shop.reviewCount > 0 && (
+            <div className="sb-card-rating">⭐ {shop.avgRating?.toFixed(1)} ({shop.reviewCount})</div>
+          )}
+          {shop.statusNote && (
+            <div className="sb-card-status-note">📌 {shop.statusNote}</div>
+          )}
           {shop.mobileNumber && (
             <div className="sb-card-contact">
               <button
@@ -111,6 +117,14 @@ function LazyShopCard({ shop, isSelected, userLocation, onClick, isFollowed, onT
                 aria-label={`WhatsApp ${shop.name}`}
               >
                 <FaWhatsapp /> WhatsApp
+              </button>
+              <button
+                type="button"
+                className="sb-contact-btn sb-contact-reviews"
+                onClick={(e) => { e.stopPropagation(); onOpenReviews?.(shop); }}
+                aria-label={`Reviews for ${shop.name}`}
+              >
+                ⭐ Reviews
               </button>
             </div>
           )}
@@ -152,6 +166,7 @@ function Sidebar({
   followedIds = new Set(),
   pendingFollowIds = new Set(),
   onToggleFollow,
+  onOpenReviews,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -282,6 +297,7 @@ function Sidebar({
                   isFollowed={followedIds.has(shop._id || shop.id)}
                   onToggleFollow={onToggleFollow}
                   isPending={pendingFollowIds.has(shop._id || shop.id)}
+                  onOpenReviews={onOpenReviews}
                 />
               );
             })}

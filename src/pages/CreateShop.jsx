@@ -29,6 +29,7 @@ function CreateShop() {
 
   const [form, setForm] = useState({
     name: "",
+    shopType: "fixed",
     mobileNumber: "",
     latitude: "",
     longitude: "",
@@ -173,6 +174,7 @@ function CreateShop() {
       setUploadProgress(90);
       await createShop({
         name:         form.name.trim(),
+        shopType:     form.shopType,
         mobileNumber: form.mobileNumber,
         latitude:     Number(form.latitude),
         longitude:    Number(form.longitude),
@@ -194,7 +196,7 @@ function CreateShop() {
       images.forEach((img) => URL.revokeObjectURL(img.preview));
       setImages([]);
       setForm({
-        name: "", mobileNumber: "", latitude: "",
+        name: "", shopType: "fixed", mobileNumber: "", latitude: "",
         longitude: "", isOpen: false, category: "", tags: "",
       });
 
@@ -249,6 +251,33 @@ function CreateShop() {
                 disabled={submitting}
                 maxLength={100}
               />
+            </div>
+          </div>
+
+          {/* Shop Type */}
+          <div className="cs-field">
+            <label className="cs-label">Shop Type</label>
+            <div className="cs-type-row">
+              <button
+                type="button"
+                className={`cs-type-btn${form.shopType === "fixed" ? " cs-type-active" : ""}`}
+                onClick={() => setForm((p) => ({ ...p, shopType: "fixed" }))}
+                disabled={submitting}
+              >
+                <div className="cs-type-emoji">🏠</div>
+                <div className="cs-type-title">Fixed Shop</div>
+                <div className="cs-type-sub">Ek permanent jagah pe hai</div>
+              </button>
+              <button
+                type="button"
+                className={`cs-type-btn${form.shopType === "mobile" ? " cs-type-active" : ""}`}
+                onClick={() => setForm((p) => ({ ...p, shopType: "mobile" }))}
+                disabled={submitting}
+              >
+                <div className="cs-type-emoji">🛺</div>
+                <div className="cs-type-title">Mobile Vendor</div>
+                <div className="cs-type-sub">Ghoomte hue bechte ho</div>
+              </button>
             </div>
           </div>
 

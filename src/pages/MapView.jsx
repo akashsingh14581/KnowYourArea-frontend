@@ -9,8 +9,9 @@ import toast from "react-hot-toast";
 
 const Sidebar = lazy(() => import("../components/map/Sidebar"));
 const ChangeMapCenter = lazy(() => import("../components/map/ChangeMapCenter"));
+const ShopReviewModal = lazy(() => import("../components/map/ShopReviewModal"));
 
-import { getShops } from "../services/shopServices";
+import { getAllNearbyShops } from "../services/shopServices";
 import { toggleFollow, getFollowedShops } from "../services/followServices";
 import getDistance from "../utils/getDistance";
 import { getRoute } from "../utils/getRoute";
@@ -128,6 +129,7 @@ function MapView() {
   const [shops, setShops]               = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [selectedShop, setSelectedShop] = useState(null);
+  const [reviewModalShop, setReviewModalShop] = useState(null);
   const [searchTerm, setSearchTerm]     = useState("");
   const [showOpenOnly, setShowOpenOnly] = useState(false);
   const [radius, setRadius]             = useState(1000);
@@ -264,7 +266,7 @@ function MapView() {
     const fetchShops = async () => {
       setShopsLoading(true);
       try {
-        const data = await getShops({
+        const data = await getAllNearbyShops({
           lat: locationForFetch[0],
           lng: locationForFetch[1],
           radius: radius / 1000,
@@ -434,8 +436,15 @@ const tileUrl = isDark
             followedIds={followedIds}
             pendingFollowIds={pendingFollowIds}
             onToggleFollow={handleToggleFollow}
+            onOpenReviews={setReviewModalShop}
           />
         </Suspense>
+
+        {reviewModalShop && (
+          <Suspense fallback={null}>
+            <ShopReviewModal shop={reviewModalShop} onClose={() => setReviewModalShop(null)} />
+          </Suspense>
+        )}
 
         <div className="map-container">
           <MapContainer
